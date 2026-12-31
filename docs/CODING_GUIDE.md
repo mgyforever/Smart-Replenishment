@@ -1015,7 +1015,7 @@ curl -s http://localhost:8500/algo/health
 | 分支 | 谁用 | 规则 |
 |---|---|---|
 | `main` | 全组 | 始终可编译可启动；只接受自测通过 + 另一位成员看过 diff 的合并 |
-| `feat/f1-master` … `feat/f6-dashboard` | 各成员 | 每人一条长期功能分支，只改自己模块；每天开工先 `git pull --rebase origin main`（已有 `catering-lxh` 为早期试验分支，不作为长期分支） |
+| `feat/f1-master`、`feat/f2-replenishment`、`feat/f3-orders`、`feat/f4-inventory`、`feat/f5-alerts`、`feat/f6-dashboard` | 各成员 | 每人一条长期功能分支，只改自己模块；每天开工先 `git pull --rebase origin main`（已有 `catering-lxh` 为早期试验分支，不作为长期分支） |
 | `fix/<模块>-<问题>` | 谁修谁开 | 短期分支，修完删 |
 
 - 提交/推送：`git add` 只加自己的文件（用 `git status` 检查一遍，别把 `.idea/`、`target/`、`node_modules/`、`dist/`、`__pycache__/`、`.env`、`*.log` 带进去）；`git diff --cached --stat` 确认；`git commit -m "feat(F2): 每日补货建议生成与落库"`；`git push origin feat/f2-replenishment`；合并前在群里 @PM 或用 GitHub PR（标题同 commit 规范），由 PM/另一位成员看 diff 后 squash 合并到 `main`。
