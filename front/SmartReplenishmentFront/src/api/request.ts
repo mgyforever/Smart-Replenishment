@@ -29,7 +29,9 @@ service.interceptors.response.use(
       return body.data
     }
     const msg = body?.message || '请求失败'
-    ElMessage.error(msg)
+    if (!(resp.config as { silent?: boolean }).silent) {
+      ElMessage.error(msg)
+    }
     return Promise.reject(new Error(msg))
   },
   (error) => {
@@ -42,7 +44,9 @@ service.interceptors.response.use(
         : status === 403
           ? '无权访问该资源'
           : '网络异常，请稍后重试')
-    ElMessage.error(msg)
+    if (!((error?.config as { silent?: boolean } | undefined)?.silent === true)) {
+      ElMessage.error(msg)
+    }
     if (status === 401) {
       localStorage.removeItem(TOKEN_KEY)
       if (window.location.pathname !== '/login') {

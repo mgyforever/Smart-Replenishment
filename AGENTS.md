@@ -58,3 +58,8 @@
 
 - 按 `docs/CODING_GUIDE.md`；指南也没写 → **停下来问成员**，不要自创；发现指南冲突，按「条款号 → 现状 → 建议」在群里报 PM。
 - 你是成员本人：忘记规矩就重读 `docs/CODING_GUIDE.md` §14「常见冲突与裁决口径」（16 条）和 §13.4「模块 DoD」。
+
+## 7. 当前进度（2026-12-31）
+
+- Day 0 基线完成；**F1 最小集**（登录/当前用户 + 主数据只读 REST + `MasterQueryApi` + md_ 13 表 schema/seed）完成；**F2 全模块**完成（rp_ 5 表 schema/seed、FastAPI suggest/backtest、Java 建议/参数/回测/定时、`ReplenishmentQueryApi`、3 个前端页）。
+- `com.canting.common.api` 五个门面接口与 DTO 均已建好；已实现：`MasterQueryApi`（F1）、`ReplenishmentQueryApi`（F2）；待实现：`OrderQueryApi`（F3）、`InventoryQueryApi`（F4）、`AlertQueryApi`（F5）。F2 对 F3/F4 门面用 `ObjectProvider` 可选依赖（未接入时按 0 处理并 WARN，接口落地后自动生效）。

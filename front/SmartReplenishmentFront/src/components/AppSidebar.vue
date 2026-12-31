@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { Bell, Box, DataAnalysis, Files, List, Setting, Van } from '@element-plus/icons-vue'
+import { Bell, Box, DataAnalysis, Files, List, Setting, TrendCharts, Van } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 import { useAppStore } from '@/stores/app'
 import { ROLE_LABEL } from '@/types/auth'
@@ -35,7 +35,10 @@ const groups: { label: string; items: NavItem[] }[] = [
   },
   {
     label: '配置',
-    items: [{ label: '补货参数', path: '/replenishment/params', icon: Setting }],
+    items: [
+      { label: '补货参数', path: '/replenishment/params', icon: Setting },
+      { label: '回测记录', path: '/replenishment/backtests', icon: TrendCharts },
+    ],
   },
 ]
 

@@ -8,7 +8,7 @@ import { ROLE_LABEL } from '@/types/auth'
 const auth = useAuthStore()
 const app = useAppStore()
 
-const stores = STORE_OPTIONS
+const stores = computed(() => STORE_OPTIONS.filter((s) => !auth.user || auth.user.storeIds.includes(s.id)))
 const today = new Date()
 const dateText = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
 const displayName = computed(() => auth.user?.displayName ?? '张伟')
@@ -17,7 +17,7 @@ const initial = computed(() => displayName.value.slice(0, 1))
 
 function onStoreChange(e: Event) {
   const id = Number((e.target as HTMLSelectElement).value)
-  const found = stores.find((s) => s.id === id)
+  const found = stores.value.find((s) => s.id === id)
   app.setStore(id, found?.name)
 }
 </script>

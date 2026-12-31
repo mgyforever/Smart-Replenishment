@@ -2,8 +2,10 @@
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useAppStore } from '@/stores/app'
 
 const auth = useAuthStore()
+const app = useAppStore()
 const router = useRouter()
 const route = useRoute()
 
@@ -19,7 +21,11 @@ async function submit() {
   loading.value = true
   error.value = ''
   try {
-    await auth.login({ username: form.username.trim(), password: form.password })
+    const res = await auth.login({ username: form.username.trim(), password: form.password })
+    const firstStoreId = res.storeIds[0]
+    if (firstStoreId !== undefined && !res.storeIds.includes(app.currentStoreId)) {
+      app.setStore(firstStoreId)
+    }
     const redirect = (route.query.redirect as string | undefined) || '/'
     await router.replace(redirect)
   } catch (e) {
@@ -66,7 +72,7 @@ async function submit() {
         <button class="submit" type="submit" :disabled="loading">
           {{ loading ? '登录中…' : '登录' }}
         </button>
-        <p class="hint">登录接口由 F1 提供（POST /api/v1/auth/login）；未接入前提交会提示网络错误，属正常现象。</p>
+        <p class="hint">演示账号见根目录 README（例：manager / 123456）；登录后可访问的页面按角色权限控制。</p>
       </form>
     </section>
   </div>

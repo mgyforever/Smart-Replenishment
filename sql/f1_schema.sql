@@ -209,6 +209,22 @@ CREATE TABLE IF NOT EXISTS md_import_exception (
   CONSTRAINT ck_import_status CHECK (row_status IN ('OPEN', 'FIXED', 'DISCARDED'))
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = 'POS 导入异常行（F1，UC-15 按来源行号追溯）';
 
+-- 增量迁移（v1.1）：老库已存在 md_import_exception 时，CREATE TABLE IF NOT EXISTS 不会补列/补索引；
+-- MySQL 8 不支持 ADD COLUMN IF NOT EXISTS，这里用 information_schema + 预处理语句做幂等补丁（新库为 no-op）。
+SET @ddl := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE md_import_exception ADD COLUMN corrected_payload VARCHAR(500) NULL COMMENT ''修正后的行内容（JSON 文本，UC-15）'' AFTER raw_payload',
+  'SELECT 1')
+  FROM information_schema.columns
+  WHERE table_schema = DATABASE() AND table_name = 'md_import_exception' AND column_name = 'corrected_payload');
+PREPARE sr_f1_add_col FROM @ddl; EXECUTE sr_f1_add_col; DEALLOCATE PREPARE sr_f1_add_col;
+
+SET @ddl := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE md_import_exception ADD UNIQUE KEY uk_import_batch_row (batch_no, source_row_no) COMMENT ''同批次来源行号唯一，保证重导可追溯''',
+  'SELECT 1')
+  FROM information_schema.statistics
+  WHERE table_schema = DATABASE() AND table_name = 'md_import_exception' AND index_name = 'uk_import_batch_row');
+PREPARE sr_f1_add_idx FROM @ddl; EXECUTE sr_f1_add_idx; DEALLOCATE PREPARE sr_f1_add_idx;
+
 CREATE TABLE IF NOT EXISTS md_store_assortment (
   assortment_id  BIGINT   NOT NULL AUTO_INCREMENT COMMENT '在售清单主键',
   store_id       BIGINT   NOT NULL                COMMENT '门店主键',
