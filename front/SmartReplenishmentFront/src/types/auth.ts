@@ -31,7 +31,7 @@ export interface LoginResponse {
   displayName: string
   role: RoleCode
   storeIds: number[]
-  regionIds: number[]
+  regionIds: string[]
 }
 
 /** GET /api/v1/auth/me 的 data */
@@ -40,5 +40,5 @@ export interface CurrentUser {
   displayName: string
   role: RoleCode
   storeIds: number[]
-  regionIds: number[]
+  regionIds: string[]
 }

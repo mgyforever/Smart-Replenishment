@@ -30,7 +30,7 @@ public class JwtService {
         this.expireHours = expireHours;
     }
 
-    public String issue(Long userId, String role, List<Long> storeIds, List<Long> regionIds) {
+    public String issue(Long userId, String role, List<Long> storeIds, List<String> regionIds) {
         Instant now = Instant.now();
         return Jwts.builder()
                 .subject(String.valueOf(userId))
@@ -51,7 +51,19 @@ public class JwtService {
                 .parseSignedClaims(token).getPayload();
         Long userId = Long.valueOf(claims.getSubject());
         String role = claims.get("role", String.class);
-        return new CurrentUser(userId, role, toLongList(claims.get("storeIds")), toLongList(claims.get("regionIds")));
+        return new CurrentUser(userId, role, toLongList(claims.get("storeIds")), toStringList(claims.get("regionIds")));
+    }
+
+    private static List<String> toStringList(Object raw) {
+        List<String> out = new ArrayList<>();
+        if (raw instanceof Collection<?> c) {
+            for (Object o : c) {
+                if (o != null) {
+                    out.add(o.toString());
+                }
+            }
+        }
+        return out;
     }
 
     private static List<Long> toLongList(Object raw) {

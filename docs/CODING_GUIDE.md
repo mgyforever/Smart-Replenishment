@@ -1,7 +1,7 @@
 # Smart-Replenishment 编码规范与 AI 协作指南
 
 > 《软件系统综合设计》· 项目《连锁餐饮门店订货与库存智能补货系统》· 编码阶段唯一口径文档
-> 版本 **v1.3（编码基线 v2.1 · 入仓版 · Day 0 已执行 2026-12-30）** ｜ 编码开始 2026-12-31 ｜ 维护人：孟远（PM，20243067）
+> 版本 **v1.4（编码基线 v2.1 · 入仓版 · Day 0 已执行 2026-12-30 · F1 最小集已落地 2026-12-31）** ｜ 编码开始 2026-12-31 ｜ 维护人：孟远（PM，20243067）
 > 位置：本仓库 `docs/CODING_GUIDE.md`（唯一权威）｜ 根目录 `AGENTS.md` 是给 AI 的自动加载摘要（≤1 页，指向本文）
 > 适用范围：本仓库（Smart-Replenishment）根目录、6 名成员本人及其 AI 助手。**每次编码前先过一遍 §0.0 的 60 秒清单**。
 > 来源：阶段一调研、阶段二报告、阶段三各成员设计稿（在课程过程目录，不入库；结论已摘录入本文，无需再找原稿）。
@@ -869,6 +869,8 @@ com.canting.module.f2
 | F6 | `mt_metric_daily_snapshot` | `MetricDailySnapshot` | 唯一 `(metric_id, store_id, biz_date)`；`data_status` |
 | F6 | `mt_report_job` | `ReportJob` | 状态 `PENDING/RUNNING/SUCCESS/FAILED`；`file_key` 可空 |
 
+> **F1 已冻结（2026-12-31）**：`sql/f1_schema.sql` 13 张表 + `sql/f1_seed.sql`（8 账号 / 2 门店 / 6 SKU / 13 行单位换算 / 2 供应商 / 3 菜品 8 行 BOM / 36 行 3 天销售快照 / 4 条日历 / 12 行在售清单 / 2 条异常示例）。补充约定：`md_store` 增加 `region_id VARCHAR(16)`（区域编码，`md_user_region.region_id` 对应它，SUPERVISOR 数据范围按它算；两店均为 `R01`）；状态枚举统一 `ENABLED/DISABLED`（门店/供应商/SKU/菜品/用户），`md_sales_daily_snapshot.row_status ∈ SUCCESS/EXCEPTION`（只读有效行 `SUCCESS`）。
+>
 > 各模块表结构最终以仓库内 `sql/fX_schema.sql` 为准（首次提交后冻结）。F2 的 5 张表必须含：`rp_suggestion.version_no / generate_mode / status / published_at`、`rp_suggestion_item.forecast_id / suggest_min / suggest_max / confidence / constraint_note / algo_degraded`、`rp_forecast.model_version`。
 
 ### 8.3 MyBatis-Plus 约定
@@ -914,7 +916,7 @@ com.canting.module.f2
 ### 9.3 认证与鉴权
 
 - `POST /api/v1/auth/login`（F1）：`{ "username": "manager", "password": "123456" }` → `data` 含 `token`、`userId`、`displayName`、`role`、`storeIds`、`regionIds`；`GET /api/v1/auth/me` 返回当前用户。
-- JWT：HS256，`sub` = userId（字符串），`role`、`storeIds`（数组）、`regionIds`（数组），`exp` = 12h；请求头 `Authorization: Bearer <token>`。
+- JWT：HS256，`sub` = userId（字符串），`role`、`storeIds`（数字数组）、`regionIds`（**字符串数组**，如 `["R01"]`），`exp` = 12h；`storeIds` 是「可访问门店」：全局角色（ADMIN/PLANNER/BUYER/FINANCE）= 全部门店；SUPERVISOR = 负责区域内门店（`md_store.region_id`）；MANAGER/CHEF/CLERK = `md_user_store` 授权门店。请求头 `Authorization: Bearer <token>`。
 - Spring Security 放行名单：`/api/v1/auth/login`、`/swagger-ui.html`、`/swagger-ui/**`、`/v3/api-docs/**`、`/error`；其余 `/api/**` 全部需要 Bearer 登录。（`/algo/**` 在 8500 的 FastAPI 上，与 Spring Security 无关。）
 - 过滤器：`common/security/JwtAuthenticationFilter` 解析 token → 放入 `SecurityContext`；业务里用 `CurrentUser.get()`（userId、role、storeIds、regionIds）做数据范围判断。
 - FastAPI：**只**校验 `X-Algo-Token`（常量时间比较，`secrets.compare_digest`），不认 JWT、不认用户。
@@ -923,7 +925,7 @@ com.canting.module.f2
 
 | 接口（实现方） | 方法签名（返回） | 调用方 | 关键口径 |
 |---|---|---|---|
-| `MasterQueryApi`（F1） | `StoreDto store(Long storeId)`；`List<StoreDto> stores()`；`SkuDto sku(Long skuId)`；`List<SkuDto> skus(Long storeId, String status)`；`BomDto bom(Long dishId)`；`List<SalesDailyDto> salesDaily(Long storeId, Long skuId, LocalDate from, LocalDate to)`；`List<CalendarEventDto> calendar(Long storeId, LocalDate from, LocalDate to)`；`List<Long> assortment(Long storeId, LocalDate date)`；`UserDto user(Long userId)`；`List<UserDto> users(...)` | F2–F6 | `SkuDto` 含 `unitConversions`、`stdCost`、`baseUnit`、`shelfLifeDays`；`salesDaily` 缺日返回 0 或空（调用方补 0）；`assortment` 返回当日应售 skuId 列表 |
+| `MasterQueryApi`（F1） | `StoreDto store(Long storeId)`；`List<StoreDto> stores()`；`SkuDto sku(Long skuId)`；`List<SkuDto> skus(Long storeId, String status)`；`BomDto bom(Long dishId)`；`List<SalesDailyDto> salesDaily(Long storeId, Long skuId, LocalDate from, LocalDate to)`；`List<CalendarEventDto> calendar(Long storeId, LocalDate from, LocalDate to)`；`List<Long> assortment(Long storeId, LocalDate date)`；`UserDto user(Long userId)`；`List<UserDto> users(String role, String status)`（两个参数可为 null；另有 `default List<UserDto> users()` = 全部用户） | F2–F6 | `SkuDto` 含 `unitConversions`、`stdCost`、`baseUnit`、`shelfLifeDays`；`salesDaily` 缺日返回 0 或空（调用方补 0）；`assortment` 返回当日应售 skuId 列表 |
 | `ReplenishmentQueryApi`（F2） | `SuggestionDto suggestion(Long storeId, LocalDate sugDate)`；`ParamDto params(Long storeId, Long skuId)`；`List<AdoptionFactDto> adoptionFacts(Long storeId, LocalDate from, LocalDate to)` | F3、F6 | 只返回 `PUBLISHED` 版本；`SuggestionDto.items[]` 含 `itemId, skuId, suggestQty, suggestMin, suggestMax, forecastQty, safetyStock, availableQty, inTransitQty, netDemand, confidence, constraintNote, algoDegraded`；无建议返回 `null`（不要抛 404 给门面调用方） |
 | `OrderQueryApi`（F3） | `List<OrderLineDto> orderLines(Long orderId)`；`InTransitDto inTransit(Long storeId, Long skuId)`；`OrderSummaryDto summary(Long storeId, LocalDate from, LocalDate to)`；`ReceiptResultDto applyReceiptResult(ReceiptResultCmd cmd)` | F4、F2、F5、F6 | `inTransit` 只算"已提交/已批准、未全部收货"的量；`applyReceiptResult` 按 `receiptNo` 幂等（重复返回上次结果，内容冲突抛 `BizException(409)`），回写 `received_qty` 并推进 `PARTIALLY_RECEIVED / RECEIVED` |
 | `InventoryQueryApi`（F4） | `BigDecimal availability(Long storeId, Long skuId)`；`List<DailyUsageDto> usage(Long storeId, Long skuId, LocalDate from, LocalDate to)`；`List<BatchDto> batches(Long storeId, Long skuId, boolean availableOnly)`；`LossCostDto lossCost(Long storeId, LocalDate date)` | F2、F5、F6 | `availability` 已扣预留/冻结；`lossCost` 返回 `lossAmount/rawCostAmount/inventoryCostValue/cogs` |
@@ -931,18 +933,32 @@ com.canting.module.f2
 
 门面规则：接口与 DTO 放 `common/api`、`common/dto`；实现放各模块 `api/` 包并加 `@Service`；**禁止**注入对方 Mapper/ServiceImpl；门面方法只读（唯一写命令是 `applyReceiptResult`）；新增方法必须先在群里说一声由 PM 改 `common/api`（其他人不得改 common）。门面实现不得调用本模块 Controller，不得依赖 HTTP。
 
+**common.dto 字段定稿（v1.4，F1 已按此创建，其他模块照此消费；只增不改）**
+
+| DTO | 字段（JSON lowerCamelCase） |
+|---|---|
+| `StoreDto` | `storeId, storeCode, storeName, storeType, city, regionId, openDate, status` |
+| `UnitConversionDto` | `fromUnit, toUnit, factor, isBase` |
+| `SkuDto` | `skuId, skuCode, skuName, categoryCode, baseUnit, shelfLifeDays, supplierId, supplierName, status, stdCost, unitConversions[]`（`unitConversions` 每 SKU 至少 1 条，`isBase=true` 的是基本单位行） |
+| `BomDto` / `BomLineDto` | `BomDto`: `dishId, dishCode, dishName, items[]`；`BomLineDto`: `bomId, skuId, skuName, qtyPerDish, unit, lossRate, isOptional` |
+| `SalesDailyDto` | `storeId, skuId, saleDate, qtySold, salesAmount`（只取 `row_status=SUCCESS`） |
+| `CalendarEventDto` | `calendarId, storeId, eventDate, eventType, eventName, upliftFactor, note` |
+| `UserDto` | `userId, username, displayName, role, status, storeIds[], regionIds[]`（`regionIds` 为字符串如 `R01`；不含密码哈希） |
+
+口径：`store()/sku()/bom()/user()` 查不到返回 `null`；`stores()/skus()/salesDaily()/calendar()/assortment()/users()` 查不到返回空列表；`skus(storeId, status)` 的 `storeId` 非空 = 只返回该门店当日有效且在售的 SKU；`calendar` 的 `from/to` 可为 null；`assortment` 的 `date` 为 null 取今天（Asia/Shanghai）。`MasterQueryApiImpl` 已实现于 `module/f1/api/`，不做用户数据范围校验（由调用方负责）。
+
 ### 9.5 对外 REST 接口总表（前缀与资源名冻结；已定稿的按此，未列细节的由负责人补齐并登记）
 
 | 模块 | 方法与路径 | 说明 |
 |---|---|---|
 | F1 | `POST /api/v1/auth/login`、`GET /api/v1/auth/me` | 登录、当前用户 |
 | F1 | `GET /api/v1/master/stores`、`GET /api/v1/master/stores/{storeId}` | 门店 |
-| F1 | `GET /api/v1/master/skus`、`GET /api/v1/master/skus/{skuId}` | SKU（含单位换算、`stdCost`） |
+| F1 | `GET /api/v1/master/skus?storeId=&status=`、`GET /api/v1/master/skus/{skuId}` | SKU（含单位换算、`stdCost`）；`storeId` 非空=该门店当日在售 SKU；`status` 可过滤 `ENABLED/DISABLED` |
 | F1 | `GET /api/v1/master/boms?dishId=`、`GET /api/v1/master/suppliers` | BOM、供应商 |
 | F1 | `GET /api/v1/master/sales-daily?storeId=&skuId=&from=&to=` | 销售日快照 |
 | F1 | `GET /api/v1/master/calendar?storeId=&from=&to=` | 促销/团餐日历 |
 | F1 | `GET /api/v1/master/assortment?storeId=&date=` | 当日应售 SKU |
-| F1 | `GET /api/v1/master/users` | 用户列表（管理端） |
+| F1 | `GET /api/v1/master/users?role=&status=` | 用户列表（**仅 ADMIN**，其他角色 403+40300；不含密码） |
 | F1 | 写接口（门店/SKU/BOM/供应商/日历的 POST/PUT、POS 导入） | F1 按用例定稿；建议导入 `POST /api/v1/master/sales-daily/import`（multipart）；路径必须 `/api/v1/master/**` 且写进 Swagger |
 | F2 | `GET /api/v1/replenishment/suggestions?storeId=&sugDate=` | 取当日 PUBLISHED 建议头+明细；无建议 404（REST 层） |
 | F2 | `POST /api/v1/replenishment/suggestions/recalculate` | 手动重算，`{storeId, sugDate}`；同步 ≤8s；失败 503 |
@@ -964,6 +980,8 @@ com.canting.module.f2
 | F6 | `GET /api/v1/dashboard/targets`、`PUT /api/v1/dashboard/targets` | 指标目标 |
 | F6 | `POST /api/v1/dashboard/reports`、`GET /api/v1/dashboard/reports?status=`、`GET /api/v1/dashboard/reports/{jobId}/download` | 报表任务与下载（XLSX 二进制流，需登录且校验门店范围） |
 
+> **F1 最小集已实现（2026-12-31）**：`POST /api/v1/auth/login`、`GET /api/v1/auth/me` + `/api/v1/master/**` 10 个只读 GET（stores、stores/{storeId}、skus、skus/{skuId}、boms、suppliers、sales-daily、calendar、assortment、users）；主数据写接口与 POS 导入待 F1 后续补。主数据读接口：所有登录角色可读；数据范围=JWT `storeIds`（全局角色全部门店，其他角色仅授权门店），越权返回 403+40300；`/master/users` 仅 ADMIN。登录失败统一 401+40100「用户名或密码错误」，停用账号 403+40300。
+>
 > 以上是本表 v1.0 已登记的接口；**任何新增/改名/改参数**必须在 PR 描述里写清并同步更新本表（PM 合并），前端只能调用本表登记的接口。
 
 ### 9.6 FastAPI 算法接口（唯一入口，无数据库）
@@ -1364,5 +1382,6 @@ app:
 | v1.1 | 2026-12-30 | 入仓版：加 §0.0「60 秒清单」与 §0.4「最小必读集」；§12.0「AI 先读什么」；路径改为仓库内；启动/验证命令改用 Maven Wrapper 与 Git Bash 说明；F2 DDL 口径统一为「以 `sql/f2_schema.sql` 为准」；附录 A 改为执行记录；新增根目录 `AGENTS.md`、`README.md`、`.gitattributes`、PR 模板 | 全组 |
 | v1.2 | 2026-12-30 | Day 0 已执行：附录 A 打勾 + A.5 实测记录；补 `mybatis-plus-jsqlparser` 依赖；echarts 6.1.0；§6.1 目录树按实创建（config 4 类、占位页 NotReadyView、pytest.ini/test_health.py）；common 安全骨架已实现 | 全组 |
 | v1.3 | 2026-12-31 | §0.2 改为「通用模板 + 六人专属提示词（整段复制）」，成员只用改「本轮任务」；§0.2.1 替换表并入各人提示词 | 全组 |
+| v1.4 | 2026-12-31 | F1 最小集落地：§8.2 冻结 F1 13 表与补充约定（md_store.region_id 等）；§9.3 regionIds 为字符串数组与 storeIds 口径；§9.4 `users(role,status)` + common.dto 字段定稿表；§9.5 F1 只读接口实现清单 | 全组 |
 
 *每次口径变更由 PM 更新并在群里通知：版本号 +0.1，写清"改了什么 / 影响谁"。发现冲突不要自己改，在群里按"条款号 → 现状 → 建议"报给 PM。*
