@@ -34,6 +34,9 @@ public class ImportException {
     /** 原始行内容 */
     private String rawPayload;
 
+    /** 修正后的行内容（UC-15） */
+    private String correctedPayload;
+
     /** 处理状态 */
     private String rowStatus;
 

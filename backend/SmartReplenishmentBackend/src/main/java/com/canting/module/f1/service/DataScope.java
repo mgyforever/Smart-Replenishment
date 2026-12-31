@@ -17,6 +17,12 @@ public final class DataScope {
     /** 可访问全部门店的全局角色。 */
     public static final Set<String> GLOBAL_ROLES = Set.of("ADMIN", "PLANNER", "BUYER", "FINANCE");
 
+    /** 可维护主数据的角色。 */
+    public static final Set<String> MASTER_WRITE_ROLES = Set.of("ADMIN", "PLANNER");
+
+    /** 可查看/修正导入异常的角色；MANAGER 还要额外按本店数据范围校验。 */
+    public static final Set<String> EXCEPTION_ROLES = Set.of("ADMIN", "PLANNER", "MANAGER");
+
     private DataScope() {
     }
 
@@ -42,5 +48,34 @@ public final class DataScope {
         if (!"ADMIN".equals(user.role())) {
             throw new BizException(ErrorCode.FORBIDDEN, "仅管理员可访问用户列表");
         }
+    }
+
+    /** 主数据写接口仅 ADMIN/PLANNER。 */
+    public static void requireMasterWrite() {
+        CurrentUser user = CurrentUserHolder.get();
+        if (!MASTER_WRITE_ROLES.contains(user.role())) {
+            throw new BizException(ErrorCode.FORBIDDEN, "仅管理员或总部计划员可维护主数据");
+        }
+    }
+
+    /** POS 导入/重导仅 ADMIN/PLANNER。 */
+    public static void requireImport() {
+        requireMasterWrite();
+    }
+
+    /** 导入异常清单/修正/丢弃：ADMIN、PLANNER、本店 MANAGER。 */
+    public static void requireExceptionRole() {
+        CurrentUser user = CurrentUserHolder.get();
+        if (!EXCEPTION_ROLES.contains(user.role())) {
+            throw new BizException(ErrorCode.FORBIDDEN, "当前角色无权处理导入异常");
+        }
+    }
+
+    public static boolean isMasterWriter() {
+        return MASTER_WRITE_ROLES.contains(CurrentUserHolder.get().role());
+    }
+
+    public static boolean isExceptionRole() {
+        return EXCEPTION_ROLES.contains(CurrentUserHolder.get().role());
     }
 }

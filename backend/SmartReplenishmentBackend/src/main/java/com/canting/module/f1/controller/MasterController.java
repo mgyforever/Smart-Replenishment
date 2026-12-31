@@ -45,9 +45,10 @@ public class MasterController {
 
     @GetMapping("/stores")
     @Operation(summary = "门店列表（按当前用户数据范围过滤）")
-    public Result<List<StoreDto>> stores() {
+    public Result<List<StoreDto>> stores(@RequestParam(required = false) String regionId,
+                                         @RequestParam(required = false) String status) {
         CurrentUser user = CurrentUserHolder.get();
-        List<StoreDto> all = masterService.stores();
+        List<StoreDto> all = masterService.stores(regionId, status);
         if (DataScope.isGlobal(user.role())) {
             return Result.ok(all);
         }
@@ -100,8 +101,8 @@ public class MasterController {
 
     @GetMapping("/suppliers")
     @Operation(summary = "供应商列表")
-    public Result<List<SupplierResponse>> suppliers() {
-        return Result.ok(masterService.suppliers());
+    public Result<List<SupplierResponse>> suppliers(@RequestParam(required = false) String status) {
+        return Result.ok(masterService.suppliers(status));
     }
 
     @GetMapping("/sales-daily")

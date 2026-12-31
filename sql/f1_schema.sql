@@ -199,11 +199,13 @@ CREATE TABLE IF NOT EXISTS md_import_exception (
   error_code    VARCHAR(32)  NOT NULL                COMMENT '异常类型编码（如 SKU_NOT_FOUND / NEG_QTY / DUPLICATE）',
   error_msg     VARCHAR(200) NOT NULL                COMMENT '异常说明',
   raw_payload   VARCHAR(500) NULL                    COMMENT '原始行内容（JSON 文本）',
+  corrected_payload VARCHAR(500) NULL                COMMENT '修正后的行内容（JSON 文本，UC-15）',
   row_status    VARCHAR(20)  NOT NULL DEFAULT 'OPEN' COMMENT '处理状态：OPEN 待处理 / FIXED 已修正 / DISCARDED 已丢弃',
   created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   updated_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (exception_id),
   KEY idx_import_batch (batch_no, row_status) COMMENT '按批次查异常清单（UC-15）',
+  UNIQUE KEY uk_import_batch_row (batch_no, source_row_no) COMMENT '同批次来源行号唯一，保证重导可追溯',
   CONSTRAINT ck_import_status CHECK (row_status IN ('OPEN', 'FIXED', 'DISCARDED'))
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = 'POS 导入异常行（F1，UC-15 按来源行号追溯）';
 

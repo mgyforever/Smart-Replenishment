@@ -39,7 +39,7 @@ INSERT INTO md_unit_conversion (conversion_id, sku_id, from_unit, to_unit, facto
   (1010, 105, '箱', 'kg', '20.000000', 0),
   (1011, 106, 'L', 'L', '1.000000', 1),
   (1012, 106, '桶', 'L', '5.000000', 0),
-  (1013, 106, '箱', '桶', '4.000000', 0) AS n
+  (1013, 106, '箱', 'L', '20.000000', 0) AS n
 ON DUPLICATE KEY UPDATE sku_id = n.sku_id, from_unit = n.from_unit, to_unit = n.to_unit, factor = n.factor, is_base = n.is_base;
 
 -- 菜品
@@ -150,7 +150,7 @@ INSERT INTO md_sales_daily_snapshot (snapshot_id, store_id, sku_id, sale_date, q
 ON DUPLICATE KEY UPDATE store_id = n.store_id, sku_id = n.sku_id, sale_date = n.sale_date, qty_sold = n.qty_sold, sales_amount = n.sales_amount, batch_no = n.batch_no;
 
 -- 导入异常行示例（批次 POS-20261230-01-0002）
-INSERT INTO md_import_exception (exception_id, batch_no, source_row_no, error_code, error_msg, raw_payload, row_status) VALUES
-  (1, 'POS-20261230-01-0002', 7, 'SKU_NOT_FOUND', 'sku_code=SKU999 未匹配到 SKU', '{"storeCode":"S001","skuCode":"SKU999","saleDate":"2026-12-30","qtySold":3,"salesAmount":45.00}', 'OPEN'),
-  (2, 'POS-20261230-01-0002', 12, 'NEG_QTY', 'qty_sold 不能为负数', '{"storeCode":"S001","skuCode":"SKU104","saleDate":"2026-12-30","qtySold":-2,"salesAmount":-19.60}', 'FIXED') AS n
-ON DUPLICATE KEY UPDATE batch_no = n.batch_no, source_row_no = n.source_row_no, error_code = n.error_code, error_msg = n.error_msg, raw_payload = n.raw_payload, row_status = n.row_status;
+INSERT INTO md_import_exception (exception_id, batch_no, source_row_no, error_code, error_msg, raw_payload, corrected_payload, row_status) VALUES
+  (1, 'POS-20261230-01-0002', 7, 'SKU_NOT_FOUND', 'sku_code=SKU999 未匹配到 SKU', '{"storeCode":"S001","skuCode":"SKU999","saleDate":"2026-12-30","qtySold":3,"salesAmount":45.00,"sourceType":"POS"}', NULL, 'OPEN'),
+  (2, 'POS-20261230-01-0002', 12, 'NEG_QTY', 'qty_sold 不能为负数', '{"storeCode":"S001","skuCode":"SKU104","saleDate":"2026-12-30","qtySold":-2,"salesAmount":-19.60,"sourceType":"POS"}', '{"storeCode":"S001","skuCode":"SKU104","saleDate":"2026-12-30","qtySold":12,"salesAmount":117.60,"sourceType":"POS"}', 'FIXED') AS n
+ON DUPLICATE KEY UPDATE batch_no = n.batch_no, source_row_no = n.source_row_no, error_code = n.error_code, error_msg = n.error_msg, raw_payload = n.raw_payload, corrected_payload = n.corrected_payload, row_status = n.row_status;

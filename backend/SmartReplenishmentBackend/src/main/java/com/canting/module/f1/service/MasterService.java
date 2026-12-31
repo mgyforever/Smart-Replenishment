@@ -9,6 +9,7 @@ import com.canting.common.dto.SkuDto;
 import com.canting.common.dto.StoreDto;
 import com.canting.common.dto.UnitConversionDto;
 import com.canting.common.dto.UserDto;
+import com.canting.module.f1.dto.DishDto;
 import com.canting.module.f1.dto.SupplierResponse;
 import com.canting.module.f1.entity.Dish;
 import com.canting.module.f1.entity.DishBom;
@@ -83,6 +84,17 @@ public class MasterService {
                 .stream().map(this::toStoreDto).toList();
     }
 
+    public List<StoreDto> stores(String regionId, String status) {
+        LambdaQueryWrapper<Store> qw = new LambdaQueryWrapper<Store>().orderByAsc(Store::getStoreId);
+        if (regionId != null && !regionId.isBlank()) {
+            qw.eq(Store::getRegionId, regionId);
+        }
+        if (status != null && !status.isBlank()) {
+            qw.eq(Store::getStatus, status);
+        }
+        return storeMapper.selectList(qw).stream().map(this::toStoreDto).toList();
+    }
+
     // ------------------------------------------------------------ SKU
     public SkuDto sku(Long skuId) {
         if (skuId == null) {
@@ -150,11 +162,26 @@ public class MasterService {
         return new BomDto(dish.getDishId(), dish.getDishCode(), dish.getDishName(), items);
     }
 
-    public List<SupplierResponse> suppliers() {
-        return supplierMapper.selectList(new LambdaQueryWrapper<Supplier>().orderByAsc(Supplier::getSupplierId))
+    public List<SupplierResponse> suppliers(String status) {
+        LambdaQueryWrapper<Supplier> qw = new LambdaQueryWrapper<Supplier>().orderByAsc(Supplier::getSupplierId);
+        if (status != null && !status.isBlank()) {
+            qw.eq(Supplier::getStatus, status);
+        }
+        return supplierMapper.selectList(qw)
                 .stream()
                 .map(s -> new SupplierResponse(s.getSupplierId(), s.getSupplierCode(), s.getSupplierName(),
                         s.getContactName(), s.getContactPhone(), s.getLeadTimeDays(), s.getStatus()))
+                .toList();
+    }
+
+    public List<DishDto> dishes(String status) {
+        LambdaQueryWrapper<Dish> qw = new LambdaQueryWrapper<Dish>().orderByAsc(Dish::getDishId);
+        if (status != null && !status.isBlank()) {
+            qw.eq(Dish::getStatus, status);
+        }
+        return dishMapper.selectList(qw).stream()
+                .map(d -> new DishDto(d.getDishId(), d.getDishCode(), d.getDishName(), d.getDishCategory(),
+                        d.getSalePrice(), d.getStatus(), d.getEffectiveDate()))
                 .toList();
     }
 
