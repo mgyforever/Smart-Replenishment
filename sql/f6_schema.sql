@@ -1,0 +1,3 @@
+-- F6 指标看板与报表 · 建表脚本（MySQL 8.0 / InnoDB / utf8mb4_0900_ai_ci）
+-- 表前缀：mt_　负责人：麻敬杭 20243065
+-- 说明：由负责人在编码阶段按 docs/CODING_GUIDE.md §8 填写；本文件当前为 Day 0 占位（仅注释，可被 init.sh 执行）。

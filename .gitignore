@@ -1,0 +1,14 @@
+.idea/
+*.iml
+.DS_Store
+.env
+*.log
+
+node_modules/
+dist/
+target/
+
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/

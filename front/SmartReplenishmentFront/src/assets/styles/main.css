@@ -1,0 +1,68 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--c-text);
+  background: var(--c-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, p {
+  margin: 0;
+}
+
+a {
+  color: var(--c-pri);
+  text-decoration: none;
+}
+
+/* 数字用 Bahnschrift 等宽字形（编码规范 §11.1） */
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Element Plus 主色映射到设计 token */
+:root {
+  --el-color-primary: var(--c-pri);
+  --el-color-primary-light-3: #4f9a7e;
+  --el-color-primary-light-5: #7fb59f;
+  --el-color-primary-light-7: #afd1c3;
+  --el-color-primary-light-8: #c9dfd5;
+  --el-color-primary-light-9: var(--c-pri-soft);
+  --el-color-primary-dark-2: var(--c-pri-d);
+  --el-border-radius-base: var(--r-ctl);
+  --el-font-size-base: 13px;
+  --el-text-color-primary: var(--c-text);
+  --el-text-color-regular: var(--c-text-2);
+  --el-border-color: var(--c-line);
+  --el-border-color-light: var(--c-line-soft);
+}
+
+/* 通用徽标（StatusTag.vue） */
+.sr-tag {
+  display: inline-block;
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 1px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.sr-tag.success { background: var(--c-pri-soft); color: var(--c-pri); }
+.sr-tag.warning { background: var(--c-amber-soft); color: var(--c-amber); }
+.sr-tag.danger  { background: var(--c-red-soft); color: var(--c-red); }
+.sr-tag.info    { background: #e8eef4; color: #34597a; }
+.sr-tag.neutral { background: #eef1ef; color: var(--c-muted); }

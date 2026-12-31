@@ -1,0 +1,25 @@
+:root {
+  --c-side: #13261f;
+  --c-side-text: #9db3a8;
+  --c-side-dim: #6e8479;
+  --c-pri: #1e7a59;
+  --c-pri-d: #176147;
+  --c-pri-soft: #e8f2ed;
+  --c-bg: #f2f4f2;
+  --c-surface: #ffffff;
+  --c-line: #e1e7e2;
+  --c-line-soft: #eef2ee;
+  --c-text: #1d2c26;
+  --c-text-2: #41524b;
+  --c-muted: #71817a;
+  --c-amber: #a9651b;
+  --c-amber-soft: #fbf1e2;
+  --c-red: #a8402f;
+  --c-red-soft: #f9e9e5;
+  --r-card: 6px;
+  --r-ctl: 4px;
+  --font-sans: "Microsoft YaHei UI", "Microsoft YaHei", "DengXian", "PingFang SC", sans-serif;
+  --font-num: "Bahnschrift", "DIN Alternate", "Segoe UI", Arial, sans-serif;
+  --layout-side: 184px;
+  --layout-top: 54px;
+}

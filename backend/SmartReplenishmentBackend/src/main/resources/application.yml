@@ -1,6 +1,36 @@
+server:
+  port: 8080
+
 spring:
+  application:
+    name: smart-replenishment-backend
   datasource:
-    url: jdbc:mysql://localhost:3306/replenishment?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-    username: root
-    password: 123456
+    url: ${DB_URL:jdbc:mysql://localhost:3306/canting?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
     driver-class-name: com.mysql.cj.jdbc.Driver
+  jackson:
+    time-zone: Asia/Shanghai
+    default-property-inclusion: always
+    generator:
+      write-bigdecimal-as-plain: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+logging:
+  level:
+    com.canting: info
+
+app:
+  algo:
+    base-url: ${ALGO_BASE_URL:http://localhost:8500}
+    token: ${ALGO_TOKEN:dev-algo-token}
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+    expire-hours: 12
